@@ -26,6 +26,26 @@ section{padding:55px 0}.section-title{text-align:center;margin:0 0 30px}.section
 footer{text-align:center;padding:50px 15px 35px;color:#bd94a3;font-size:13px}footer .heart{font-size:24px;color:#ff8eae}
 .float{position:fixed;bottom:-30px;color:#ff9bb8;opacity:.0;pointer-events:none;animation:rise 10s linear infinite;z-index:0}@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.4}85%{opacity:.25}100%{transform:translateY(-110vh) rotate(35deg);opacity:0}}
 @media(max-width:600px){.gallery{grid-template-columns:1fr}.memory img{height:auto;max-height:520px}.counter-grid{gap:6px}.time-box{padding:12px 2px}.time-box span{font-size:10px}.hero{min-height:78svh}.scratch-area{height:190px}}
+
+#cinematicIntro{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:25px;background:radial-gradient(circle at 50% 45%,#4a1730 0%,#1a0913 48%,#080508 100%);text-align:center;overflow:hidden}
+#cinematicIntro:before,#cinematicIntro:after{content:"";position:absolute;width: min(75vw,520px);aspect-ratio:1;border:1px solid #f0a8bd22;border-radius:50%;animation:pulseRing 5s ease-in-out infinite}
+#cinematicIntro:after{width:min(95vw,680px);animation-delay:1.2s}
+.intro-content{position:relative;z-index:2;max-width:650px;animation:introRise 1.2s ease both}
+.intro-kicker{color:#e9a0b2;letter-spacing:5px;font-size:11px;direction:ltr}
+.intro-title{font-size:clamp(30px,7vw,58px);line-height:1.5;margin:20px 0;color:#fff0f4;text-shadow:0 0 28px #ec6b9a88}
+.intro-copy{color:#d9b9c5;line-height:2;font-size:clamp(14px,3vw,18px);min-height:58px}
+.intro-heart{font-size:48px;color:#ff9fbb;filter:drop-shadow(0 0 20px #ff5f91);animation:heartBeat 1.5s infinite;margin-bottom:12px}
+#enterStory{margin-top:24px;opacity:0;transform:translateY(12px);transition:.6s}
+#enterStory.ready{opacity:1;transform:none}
+@keyframes pulseRing{0%,100%{transform:scale(.92);opacity:.3}50%{transform:scale(1.08);opacity:.8}}
+@keyframes introRise{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.1)}}
+
+
+.music-toggle{position:fixed;left:18px;bottom:18px;z-index:8;width:48px;height:48px;border-radius:50%;border:1px solid #e9a0b277;background:#381326eF;color:#ffd5df;box-shadow:0 8px 28px #0008;cursor:pointer;font-size:19px;backdrop-filter:blur(8px)}
+.music-toggle.playing{animation:musicPulse 2s infinite}
+@keyframes musicPulse{0%,100%{box-shadow:0 0 0 0 #e86c9a55,0 8px 28px #0008}50%{box-shadow:0 0 0 9px #e86c9a00,0 8px 28px #0008}}
+
 </style>
 </head>
 <body>
@@ -42,6 +62,23 @@ footer{text-align:center;padding:50px 15px 35px;color:#bd94a3;font-size:13px}foo
     </form>
   </div>
 </div>
+
+
+<div id="cinematicIntro" class="hidden">
+  <div class="intro-content">
+    <div class="intro-heart">♥</div>
+    <div class="intro-kicker">BEFORE YOU CONTINUE</div>
+    <h1 class="intro-title">استنى... قبل ما تكمل،<br><span class="glow">عندي ليك حكاية</span></h1>
+    <p class="intro-copy" id="introTyping"></p>
+    <button class="btn" id="enterStory">يلا نبدأ الحكاية ♥</button>
+  </div>
+</div>
+
+
+<audio id="bgMusic" preload="auto" loop>
+  <source src="assets/our-song.mp3" type="audio/mpeg">
+</audio>
+<button id="musicToggle" class="music-toggle hidden" type="button" aria-label="تشغيل أو إيقاف الموسيقى" title="تشغيل / إيقاف الموسيقى">♫</button>
 
 <main id="site" class="hidden">
   <header class="hero wrap">
@@ -129,10 +166,46 @@ form.addEventListener('submit',e=>{
  const value=document.getElementById('password').value.trim().replaceAll('-','/').replaceAll('.','/');
  if(value==='23/3/2025'||value==='23/03/2025'){
   document.getElementById('lock').classList.add('hidden');
-  document.getElementById('site').classList.remove('hidden');
-  startCounter(); initScratch(); makeHearts();
+  const intro=document.getElementById('cinematicIntro');
+  intro.classList.remove('hidden');
+  typeIntro();
+
  }else{document.getElementById('error').textContent='مش دي كلمة السر… جرّب تاني ❤️';}
 });
+
+
+document.getElementById('musicToggle').addEventListener('click',()=>{
+ const music=document.getElementById('bgMusic');
+ const button=document.getElementById('musicToggle');
+ if(music.paused){
+  music.play().then(()=>{button.textContent='♫';button.classList.add('playing');}).catch(()=>{});
+ }else{
+  music.pause();button.textContent='▶';button.classList.remove('playing');
+ }
+});
+
+function typeIntro(){
+ const text='كل صورة هنا وراها حكاية، وكل كلمة جاية من قلب بيحبك... خد وقتك، دي لحظات معمولة مخصوص عشانك.';
+ const target=document.getElementById('introTyping');
+ const button=document.getElementById('enterStory');
+ let i=0;
+ function write(){
+  if(i<text.length){target.textContent+=text.charAt(i++);setTimeout(write,48);}
+  else button.classList.add('ready');
+ }
+ write();
+}
+document.getElementById('enterStory').addEventListener('click',()=>{
+ document.getElementById('cinematicIntro').classList.add('hidden');
+ document.getElementById('site').classList.remove('hidden');
+ const music=document.getElementById('bgMusic');
+ const musicButton=document.getElementById('musicToggle');
+ musicButton.classList.remove('hidden');
+ music.play().then(()=>musicButton.classList.add('playing')).catch(()=>{musicButton.textContent='▶';});
+ startCounter();initScratch();makeHearts();
+ window.scrollTo({top:0,behavior:'instant'});
+});
+
 function startCounter(){
  const start=new Date(2025,2,23,0,0,0);
  function update(){
